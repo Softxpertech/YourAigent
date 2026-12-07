@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assistant demo</title>
+<style>
+:root{--bg:#f1f3ef;--pane:#fff;--ink:#1b2321;--mut:#667069;--line:#d6dbd4;--acc:#0e6b5c;--me:#0e6b5c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#141a18;--pane:#1c2421;--ink:#e6ece8;--mut:#93a09a;--line:#2e3a36;--acc:#3fb59f;--me:#2b8a78;color-scheme:dark}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font:15px/1.5 "Noto Sans Bengali","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;justify-content:center}
+.app{width:100%;max-width:640px;height:100%;display:flex;flex-direction:column;background:var(--pane);border-inline:1px solid var(--line)}
+header{padding:14px 16px;border-bottom:1px solid var(--line)}header b{font:600 17px Georgia,serif}header small{display:block;color:var(--mut);font-size:12px}
+#msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:9px 13px;border-radius:12px;white-space:pre-wrap;border:1px solid var(--line)}.m.u{align-self:flex-end;background:var(--me);color:#fff;border-color:var(--me)}.m.t{color:var(--mut)}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:0 18px;font:inherit;cursor:pointer}input:focus-visible,button:focus-visible{outline:2px solid var(--acc)}
+footer{padding:8px 14px;font-size:12px;color:var(--mut);border-top:1px solid var(--line)}
+</style></head><body><div class="app"><header><b id="t">Assistant</b><small id="sub"></small></header><div id="msgs" aria-live="polite"></div>
+<form id="f"><input id="q" placeholder="Ask anything a customer would ask" autocomplete="off" maxlength="400" required><button>Send</button></form><footer id="ft"></footer></div>
+<script>
+const D={"title": "Joseph Qusais Polyclinic", "site": "", "sender": "Shahin Sujon", "chunks": ["[about] Joseph Qusais Polyclinic. Address: \u062f\u0628\u064a. Phone: 04 263 6767. Opening hours: 08:30-12:30,16:00-21:30; Fr 8:30-12:00,16:00-21:00.\nSample assistant for a clinic. It answers opening hours, location and doctor availability, explains common treatments in plain language, collects name, phone and preferred time, books the slot and sends a reminder. It never gives medical diagnosis and hands urgent cases to the clinic staff."], "worker": "https://youraigent.githubshahin.workers.dev", "samples": []},$=i=>document.getElementById(i);let H=[];
+function add(c,r){const d=document.createElement('div');d.className='m '+r;d.textContent=c;$('msgs').appendChild(d);$('msgs').scrollTop=1e9;return d}
+document.title=D.title+' assistant demo';$('t').textContent=D.title+' assistant';$('sub').textContent=D.site?'Demo built from '+D.site+'. Not affiliated with them.':"Concept demo. Sample answers only, not this business's real prices or policies.";
+$('ft').textContent=`Prepared by ${D.sender}. Like it? Reply to my email and I will set it up on your site, WhatsApp or Messenger.`;(D.samples||[]).forEach(x=>{const a=document.createElement('a');a.href=x.url;a.textContent=x.title;a.target='_blank';a.rel='noopener';a.style.marginLeft='10px';$('ft').appendChild(a)});
+add(`Hello! I'm the virtual assistant for ${D.title}. Ask me about services, prices, timings or location. আপনি বাংলাতেও লিখতে পারেন।`,'a');
+const tok=t=>t.toLowerCase().split(/[\s.,;:!?()\[\]{}"'\/\\|<>-]+/).filter(w=>w.length>1);
+function retrieve(q){const qs=[...new Set(tok(q))],N=D.chunks.length,S=D.chunks.map(c=>new Set(tok(c))),df={};S.forEach(s=>s.forEach(w=>df[w]=(df[w]||0)+1));
+const sc=D.chunks.map((c,i)=>[qs.filter(w=>S[i].has(w)).reduce((a,w)=>a+Math.log(1+N/df[w]),0),c]).sort((a,b)=>b[0]-a[0]);
+const top=sc.slice(0,4).filter(x=>x[0]>0).map(x=>x[1]);return top.length?top:D.chunks.slice(0,2)}
+$('f').onsubmit=async e=>{e.preventDefault();const v=$('q').value.trim();if(!v)return;$('q').value='';add(v,'u');H.push({role:'user',content:v});const w=add('...','t');
+try{const r=await fetch(D.worker,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:D.title,context:retrieve(H.filter(m=>m.role=='user').map(m=>m.content).join(' ').slice(-500)),messages:H})}).then(r=>r.json());
+w.className='m a';w.textContent=r.reply;H.push({role:'assistant',content:r.reply})}catch{w.textContent='Connection problem. Please try again.'}};
+</script></body></html>
