@@ -15,6 +15,14 @@ footer{padding:8px 14px;font-size:12px;color:var(--mut);border-top:1px solid var
 <script>
 function scene(x){
 const n=x.title,ask=x.ask||'I need help.',f=x.flows||[],S=(a,b)=>[a,b];
+if(x.service=='mobile'){const m=document.createElement('section');m.style.cssText='flex:none;max-height:60%;overflow:auto;margin:12px auto 0;width:240px;border:8px solid #1d1a39;border-radius:30px;background:#fff;color:#1d1a39';
+const el=(t,v,c)=>{const e=document.createElement(t);e.textContent=v;e.style.cssText=c;m.append(e);return e};
+el('div',n,'background:#4b3fd6;color:#fff;padding:18px 14px;font-weight:700');
+const acts=f.length?f.map(v=>v[0]):['Book a visit','Our services','Contact us'],note=el('p','Tap a button to try it','margin:10px 14px;font-size:12px');
+acts.slice(0,4).forEach(a=>el('button',a,'display:block;width:calc(100% - 28px);margin:8px 14px;padding:12px;border:1px solid #e0ddf2;border-radius:12px;background:#f4f3fb;color:#1d1a39;text-align:left').onclick=()=>note.textContent='✓ '+a+': this screen would open here');
+el('div','Home · Bookings · Messages · Profile','border-top:1px solid #e0ddf2;padding:10px;text-align:center;font-size:11px');
+el('small','Design concept, not a working app','display:block;text-align:center;padding-bottom:8px');
+document.getElementById('msgs').before(m);return}
 const done=f.map(v=>S('✓ '+v[0],v[1]));
 const K={
 agent:['After-hours chat',[S('Customer, 11:47 PM',ask),S(n+' assistant','Happy to help. Which day and time suit you?'),S('Customer','Tomorrow, 6 pm.'),S(n+' assistant','Noted. Your request is saved and the team will confirm.'),S('Your phone, next morning','New enquiry: tomorrow 6 pm')]],
